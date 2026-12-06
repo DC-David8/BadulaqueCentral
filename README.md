@@ -284,6 +284,9 @@ Al publicar un cambio, sube el número de versión en `index.html`: el pie de p�
 
 Cada cambio queda también detallado en el historial de commits. El pie de la página muestra la versión publicada.
 
+### 6 de diciembre de 2026 · Separador automático (sin cambio de versión)
+- **`supabase/12_separador_automatico.sql`**: tarea programada en Supabase que publica el separador en los canales que elijas (por webhook) cada sábado a las 24:00 de España (17:00 en Guatemala en invierno, 16:00 en verano; el cambio de hora se resuelve solo), como en Aguila Motors. El separador se guarda en `separador_ajustes`, las direcciones de los webhooks en la tabla privada `separador_webhooks` y cada envío queda en `separador_envios`. `select public.enviar_separador(prueba => true);` manda un mensaje de prueba.
+
 ### Versión 51 · 24 de noviembre de 2026 · Emoji tarjetazo en las pagas
 - «Empleados cobran esta semana» usa el emoji `tarjetazo` (antes `sa`, que chocaba con el 🈂️ de Discord).
 
