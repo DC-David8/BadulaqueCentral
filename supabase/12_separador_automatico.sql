@@ -7,8 +7,8 @@
 -- cuenta solo: la tarea se despierta a las dos horas posibles y solo envía
 -- cuando en España son las 00.
 --
--- El separador es el texto que pongas en el paso 6 (normalmente el enlace del
--- GIF que pegas a mano). Si un canal necesita otro, ponlo en su "mensaje".
+-- El separador es el GIF 🦅 de siempre (el mismo que usa Aguila Motors), ya
+-- puesto en el paso 2. Si un canal necesita otro, ponlo en su "mensaje".
 --
 -- Las direcciones de los webhooks quedan en una tabla privada: nadie puede
 -- leerla desde la página (ni con sesión). Quien tenga una de esas direcciones
@@ -34,6 +34,11 @@ create table if not exists public.separador_ajustes (
   mensaje  text
 );
 insert into public.separador_ajustes (id) values (1) on conflict (id) do nothing;
+-- El GIF del separador (sin la parte ?ex=…: Discord la vuelve a firmar sola).
+-- Solo se pone si aún no hay ninguno, para no pisar uno que hayas cambiado.
+update public.separador_ajustes
+   set mensaje = 'https://media.discordapp.net/attachments/1211460188930965504/1211602620565950514/image0.gif'
+ where id = 1 and coalesce(btrim(mensaje), '') = '';
 alter table public.separador_ajustes enable row level security;
 revoke all on public.separador_ajustes from anon, authenticated;
 
@@ -85,7 +90,7 @@ begin
                   else coalesce(nullif(btrim(w.mensaje), ''), sep) end;
     if texto is null then
       insert into separador_envios (canal, resultado, detalle)
-      values (w.nombre, 'sin separador', 'Falta poner el separador (paso 6) o un mensaje propio para este canal.');
+      values (w.nombre, 'sin separador', 'No hay separador en separador_ajustes ni mensaje propio para este canal.');
       continue;
     end if;
     if w.url !~ '^https://(discord|discordapp)\.com/api/webhooks/' then
@@ -114,12 +119,9 @@ where exists (select 1 from cron.job where jobname = 'badu-separador');
 
 select cron.schedule('badu-separador', '0 22,23 * * 6', $$ select public.enviar_separador(); $$);
 
--- 6) TU SEPARADOR Y TUS CANALES ---------------------------------------------
+-- 6) TUS CANALES -------------------------------------------------------------
 -- Quita los dos guiones del principio de las líneas que uses, pega entre las
--- comillas lo que corresponde y ejecuta SOLO esas líneas.
---
--- El separador (lo que pegas a mano cada semana, p. ej. el enlace del GIF):
--- update public.separador_ajustes set mensaje = 'PEGA-AQUI-EL-SEPARADOR' where id = 1;
+-- comillas la dirección del webhook y ejecuta SOLO esas líneas.
 --
 -- Un canal por línea (el nombre es libre; la url es la del webhook del canal):
 -- insert into public.separador_webhooks (nombre, url) values
@@ -128,6 +130,8 @@ select cron.schedule('badu-separador', '0 22,23 * * 6', $$ select public.enviar_
 --
 -- Probar ahora (manda un mensaje de prueba, no el separador):
 --   select public.enviar_separador(prueba => true);
+-- Cambiar el separador por otro:
+--   update public.separador_ajustes set mensaje = 'PEGA-AQUI-EL-SEPARADOR' where id = 1;
 -- Mandar ya el separador de verdad (si un sábado falló):
 --   select public.enviar_separador(forzar => true);
 -- Ver los envíos:
